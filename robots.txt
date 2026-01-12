@@ -1,0 +1,8 @@
+# robots.txt for Choose Your Own AI Adventure
+# Allows all search engines and bots to index the site
+
+User-agent: *
+Allow: /
+
+# If you create a sitemap in the future, uncomment and update this line:
+# Sitemap: https://chooseyourownaiadventure.netlify.app/sitemap.xml

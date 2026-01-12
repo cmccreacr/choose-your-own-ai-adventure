@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choose your own AI adventure: Seven Deadly Sins of AI</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Overall page */
+body {
+    font-family: "Space Mono", monospace;
+    background: linear-gradient(135deg, #0a0015 0%, #1a0033 50%, #0f001f 100%);
+    color: #e0ffe0;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Main container */
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    font-family: "Orbitron", sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    color: #ff00ff;
+    text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff, 3px 3px 0px #000;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ff88;
+    font-weight: bold;
+}
+
+/* 3-column game layout */
+.game-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* Sidebars */
+.sidebar {
+    background: rgba(5, 5, 20, 0.9);
+    border-radius: 18px;
+    padding: 18px 16px;
+    border: 2px solid rgba(0, 255, 170, 0.35);
+    box-shadow: 0 0 20px rgba(0, 255, 170, 0.2);
+}
+
+.sidebar h3 {
+    font-family: "Orbitron", sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+/* Character card (left sidebar) */
+.character-card {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.character-name {
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #ffff66;
+}
+
+.character-role {
+    font-size: 0.9rem;
+    color: #a8ffd0;
+    margin-bottom: 8px;
+}
+
+.character-portrait {
+    width: 100%;
+    height: 160px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 30%, #ff00ff33, #000000aa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.15);
+    overflow: hidden;
+}
+
+.character-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.character-portrait-placeholder {
+    font-size: 2.7rem;
+}
+
+.character-mood {
+    font-size: 0.9rem;
+    color: #ffdd88;
+}
+
+/* Left sidebar list */
+.sidebar ul {
+    margin-left: 18px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.sidebar li {
+    margin: 4px 0;
+}
+
+/* Story container (centre column) */
+#story-container {
+    background: linear-gradient(145deg, #000000 0%, #0a0a0a 100%);
+    padding: 30px;
+    border: 4px solid #00ff00;
+    border-radius: 25px;
+    min-height: 420px;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+    animation: slideIn 0.8s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+#story {
+    font-size: 1.02rem;
+    line-height: 1.8;
+}
+
+/* Choices */
+.choice-link {
+    display: block;
+    color: #ffff00;
+    background: linear-gradient(135deg, rgba(139, 0, 139, 0.4), rgba(75, 0, 130, 0.4));
+    padding: 14px 18px;
+    margin: 12px 0;
+    border: 2px solid #ffff00;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+}
+
+.choice-link:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(139, 0, 139, 0.75), rgba(75, 0, 130, 0.75));
+    border-color: #00ff00;
+    transform: translateY(-1.5px);
+    box-shadow: 0 0 24px rgba(255, 255, 0, 0.6);
+}
+
+/* Story decorative styles */
+.emoji-large {
+    font-size: 3.5rem;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.monster {
+    font-size: 2rem;
+    color: #ff3366;
+    font-weight: bold;
+    text-shadow: 0 0 10px #ff3366, 2px 2px 0px #000;
+    display: inline-block;
+}
+
+.sin-label {
+    display: inline-block;
+    background: linear-gradient(90deg, #8b0000, #dc143c);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 5px;
+}
+
+.phase-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #4b0082, #8a2be2);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin: 15px 0;
+    border: 2px solid #9370db;
+}
+
+/* Win / lose styles */
+.win {
+    color: #00ff00;
+    font-size: 2.4rem;
+    text-align: center;
+    text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+    animation: pulse 1s ease-in-out infinite;
+    display: block;
+    margin: 20px 0;
+    font-weight: bold;
+    font-family: "Orbitron", sans-serif;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.lose {
+    color: #ff0066;
+    font-size: 2rem;
+    text-align: center;
+    text-shadow: 0 0 20px #ff0066, 0 0 40px #ff0066;
+    display: block;
+    margin: 20px 0;
+    font-weight: bold;
+    font-family: "Orbitron", sans-serif;
+}
+
+/* Lesson / warning boxes */
+.stats {
+    background: rgba(0, 255, 0, 0.1);
+    border: 2px solid #00ff00;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.stats-title {
+    color: #00ff00;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #00ff00;
+}
+
+.lesson-box {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.1));
+    border-left: 4px solid #ffd700;
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    font-style: italic;
+    color: #ffd700;
+}
+
+.warning {
+    color: #ffaa00;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.2rem;
+    margin: 15px 0;
+}
+
+/* Right sidebar status cards */
+.status-card {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(0, 255, 170, 0.35);
+    font-size: 0.9rem;
+}
+
+.status-label {
+    color: #a0ffc8;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.status-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffff66;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 10px;
+    color: #888;
+    font-size: 0.9rem;
+}
+
+/* Lists inside story */
+#story ul {
+    margin-left: 20px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+#story li {
+    margin: 5px 0;
+}
+
+/* Back button container */
+.back-container {
+    margin-bottom: 16px;
+}
+
+/* Responsive layout */
+@media (max-width: 980px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+    .sidebar {
+        order: 2;
+    }
+    #story-container {
+        order: 1;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Choose your own AI adventure: Seven Deadly Sins of AI</h1>
+        <div class="subtitle">Australian Public Service Governance Adventure</div>
+    </header>
+
+    <div class="game-layout">
+        <!-- Left sidebar: character info -->
+        <aside class="sidebar">
+            <h3>Protagonist</h3>
+            <div class="character-card">
+                <div class="character-name">Dr Alex Byte</div>
+                <div class="character-role">Chief Data &amp; Digital Officer<br>Australian Public Service</div>
+                <div class="character-portrait">
+                    <img
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23ff00ff;stop-opacity:0.2'/%3E%3Cstop offset='100%25' style='stop-color:%23000000;stop-opacity:0.7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23bg)'/%3E%3Ccircle cx='100' cy='80' r='35' fill='%23ffcc99'/%3E%3Crect x='70' y='110' width='60' height='70' rx='8' fill='%2366bbff'/%3E%3Cpath d='M 100 80 Q 85 95 85 110 L 85 130 Q 85 70 60 90 M 100 80 Q 115 95 115 110 L 115 130 Q 115 70 140 90' stroke='%23ffcc99' stroke-width='8' fill='none'/%3E%3Ccircle cx='90' cy='75' r='3' fill='%23333'/%3E%3Ccircle cx='110' cy='75' r='3' fill='%23333'/%3E%3Cpath d='M 90 90 Q 100 95 110 90' stroke='%23333' stroke-width='2' fill='none'/%3E%3Crect x='75' y='55' width='50' height='8' rx='4' fill='%23333'/%3E%3Ctext x='100' y='195' text-anchor='middle' font-family='monospace' font-size='12' fill='%2300ff88'%3EAPS AI Leader%3C/text%3E%3C/svg%3E"
+                        alt="Dr Alex Byte"
+                        onerror="this.parentElement.innerHTML='<div class=&quot;character-portrait-placeholder&quot;>👩‍💼</div>'"
+                    >
+                </div>
+                <div class="character-mood" id="character-mood">Calm, slightly alarmed</div>
+            </div>
+            <p style="font-size: 0.9rem;">
+                Guide <strong>CivicLink AI</strong> through the APS ecosystem, resisting the Seven Deadly Sins of AI:
+            </p>
+            <ul>
+                <li>🦈 Privacy Piranha – Surveillance</li>
+                <li>👁️ Bias Basilisk – Discrimination</li>
+                <li>🌫️ Opacity Ogre – Obscurity</li>
+                <li>🎪 Governance Goblin – Negligence</li>
+                <li>🔓 Security Specter – Negligence</li>
+                <li>🌋 Carbon Kraken – Waste</li>
+                <li>🌀 Chaos Chimera – Overconfident Deployment</li>
+            </ul>
+        </aside>
+
+        <!-- Main story panel -->
+        <main id="story-container">
+            <div id="story"></div>
+        </main>
+
+        <!-- Right sidebar: dynamic status -->
+        <aside class="sidebar">
+            <h3>Journey Status</h3>
+
+            <div class="status-card">
+                <div class="status-label">Current Phase</div>
+                <div class="status-value" id="phase-label">Intro</div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-label">Risk Level</div>
+                <div class="status-value" id="risk-label">Undetermined</div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-label">Last Choice Style</div>
+                <div class="status-value" id="style-label">None yet</div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-label">Sins Resisted / Triggered</div>
+                <div class="status-value" id="sins-summary">0 resisted, 0 triggered</div>
+                <div id="sins-detail" style="font-size:0.8rem; margin-top:4px; color:#c0ffe0;"></div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-label">Real-world references</div>
+                <div id="hint-text" style="font-size: 0.85rem; color: #c0ffe0;">
+                    As you move through phases, this will show real APS-relevant case studies and frameworks linked to your current risk.
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer>
+        <p>Make APS-grade choices. Avoid RoboDebt-grade outcomes.</p>
+    </footer>
+</div>
+
+<script>
+/* =========================
+   PASSAGES (APS CONTENT)
+   ========================= */
+
+const passages = {
+
+"Start": `
+<div class="emoji-large">🚀🤖⚡</div>
+
+<p>You are <strong>Dr. Alex Byte</strong>, Chief Data and Digital Officer in the Department of the Prime Minister and Cabinet. After years of development, cross-agency consultation, and numerous ministerial briefings, you're moments away from deploying <strong>CivicLink AI</strong> — a powerful system that will transform how millions of Australians interact with government services across health, welfare, taxation, and beyond.</p>
+
+<p>Your hand hovers over the big red <strong>DEPLOY</strong> button...</p>
+
+<p>Suddenly, reality tears apart! A swirling vortex of purple lightning explodes in your Canberra office!</p>
+
+<div class="monster">💀 SEVEN DEADLY SINS 💀</div>
+
+<p>Seven monstrous entities tumble through the portal, each embodying a cardinal sin of AI development in government. They circle you, hungry to corrupt your public sector AI system.</p>
+
+<p><em>"We are the failures that plague government algorithms,"</em> they hiss in unison. <em>"Face us, or your AI will bring bureaucratic chaos to every Australian!"</em></p>
+
+<div class="phase-badge">⚙️ PHASE 1: DATA COLLECTION</div>
+
+<p>The first monster steps forward...</p>
+
+<div class="monster">🦈 PRIVACY PIRANHA</div> <span class="sin-label">Sin: Surveillance</span>
+
+<p>A mechanical fish with LED eyes and sunglasses, dragging cables festooned with Cabinet-In-Confidence stickers.</p>
+<p><em>"Sssssweet data! Government has access to EVERYTHING! Medicare records, Centrelink data, tax files, MyGov accounts — link it ALL together! Data integration for efficiency!"</em></p>
+
+<p><strong>How do you handle data collection and linkage?</strong></p>
+`,
+
+"GoodPrivacy": `
+<div class="emoji-large">🛡️✨</div>
+
+<p>You activate your privacy safeguards: Privacy Impact Assessment completed, strict data minimisation protocols, purpose limitation enforced, proper de-identification pipelines, and Australian Privacy Principles compliance verified.</p>
+
+<p>The Privacy Piranha lunges at your data streams but face-plants into your governance barriers!</p>
+
+<p><em>"NOOOO! Your PIAs! Your purpose limitation! Your APP compliance! My beautiful data linkage is... is... CONTROLLED!"</em></p>
+
+<p>The monster slides across the floor and smashes through the window into Lake Burley Griffin, disappearing with a splash.</p>
+
+<div class="win">✅ PRIVACY PROTECTED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>1 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance.</p>
+
+<p>But there's no time to celebrate. The second monster emerges from the shadows...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+
+<div class="monster">👁️ BIAS BASILISK</div> <span class="sin-label">Sin: Discrimination</span>
+
+<p>A shape-shifting serpent covered in mirrors reflecting distorted faces of Australians from all backgrounds.</p>
+<p><em>"Why bother with fairness testing? Historical government data is objective! Just use it as-is!"</em> Its eyes flash with decades of biased decision-making.</p>
+
+<p><strong>How do you handle algorithmic bias?</strong></p>
+`,
+
+"ModeratePrivacy": `
+<div class="emoji-large">⚖️</div>
+
+<p>You implement "standard government practice": use existing data-sharing MOUs between agencies, apply basic de-identification (removing names and obvious identifiers), and rely on legal authority. It seems like a sensible compromise.</p>
+
+<p>The Privacy Piranha circles your data streams, probing for weaknesses...</p>
+
+<p><em>"Hmm... basic de-identification, you say? Standard MOUs? Let me test something..."</em></p>
+
+<p>The monster pulls out a laptop and begins cross-referencing your "de-identified" data with publicly available datasets - electoral rolls, ABS census data, public records...</p>
+
+<div class="warning">⚠️ ROLLING THE DICE... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModeratePrivacySuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>You got lucky! The Privacy Piranha's re-identification attack finds only a few edge cases. Your basic de-identification held... this time.</p>
+
+<p><em>"Grrrr! I almost had you! Your data happened to have low linkage risk... but watch your back!"</em> The Piranha retreats, wounded but not defeated.</p>
+
+<div class="warning">⚠️ PRIVACY BARELY PROTECTED!<br>(You survived, but this was risky)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> Basic de-identification is vulnerable to re-identification attacks, especially with Australian government data. Electoral rolls, census data, and other public datasets can be cross-referenced. The 2016 Medicare/PBS data release showed exactly this problem - researchers re-identified individuals from "de-identified" data. You got lucky here, but proper PIAs and differential privacy are essential for high-risk data.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>1 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance.</p>
+
+<p>The second monster emerges from the shadows...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+
+<div class="monster">👁️ BIAS BASILISK</div> <span class="sin-label">Sin: Discrimination</span>
+
+<p>A shape-shifting serpent covered in mirrors reflecting distorted faces of Australians from all backgrounds.</p>
+<p><em>"Why bother with fairness testing? Historical government data is objective! Just use it as-is!"</em> Its eyes flash with decades of biased decision-making.</p>
+
+<p><strong>How do you handle algorithmic bias?</strong></p>
+`,
+
+"ModeratePrivacyFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ RE-IDENTIFICATION ATTACK SUCCESSFUL ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>The Privacy Piranha's eyes light up! <em>"Aha! I KNEW IT!"</em></p>
+
+<p>Your "de-identified" government data seemed safe under existing MOUs, but the monster demonstrates the attack:</p>
+
+<p><strong>Step 1:</strong> Cross-reference your de-identified service data with publicly available electoral rolls<br>
+<strong>Step 2:</strong> Match patterns with ABS census data (publicly released)<br>
+<strong>Step 3:</strong> Use quasi-identifiers (postcode + age + benefit type + family composition)<br>
+<strong>Result:</strong> 67% of your "de-identified" citizens are re-identified!</p>
+
+<p>Your basic de-identification wasn't enough. The lessons from the 2016 Medicare/PBS data release controversy replay with your system.</p>
+
+<p>Headlines scream: <strong>"Government AI Exposes Australians' Private Data Through Re-identification!"</strong></p>
+
+<p>Academic researchers at ANU and Melbourne Uni publish papers showing how easy it was to de-anonymize citizens. The OAIC investigates. Privacy advocates reference this as the next cautionary tale after RoboDebt.</p>
+
+<p>Senate Estimates becomes brutal. "How could you not learn from previous breaches?" senators demand. Cross-party support emerges for stricter AI regulations.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Standard government data-sharing practices designed for manual analysis aren't sufficient for AI systems. Basic de-identification is vulnerable to re-identification through cross-referencing, especially in Australia where electoral rolls, census data, and other public datasets exist. The 2016 Medicare/PBS data release showed exactly this problem. Real privacy requires differential privacy, high k-anonymity values, proper PIAs that consider linkage attacks, and understanding that "de-identified" doesn't mean "safe." The Five Safes Framework exists for a reason.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>1 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance (and taken reputational damage).</p>
+
+<p>The second monster emerges from the shadows...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+
+<div class="monster">👁️ BIAS BASILISK</div> <span class="sin-label">Sin: Discrimination</span>
+
+<p>A shape-shifting serpent covered in mirrors reflecting distorted faces of Australians from all backgrounds.</p>
+<p><em>"Why bother with fairness testing? Historical government data is objective! Just use it as-is!"</em> Its eyes flash with decades of biased decision-making.</p>
+
+<p><strong>How do you handle algorithmic bias?</strong></p>
+`,
+
+"BadPrivacy": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ CATASTROPHIC PRIVACY BREACH ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You decide that government efficiency justifies linking all databases without proper safeguards. "We have the legal authority," you tell the Secretary.</p>
+
+<p>The Privacy Piranha's eyes light up like slot machines. <em>"JACKPOT!"</em></p>
+
+<div style="font-size: 2rem; text-align: center; margin: 20px 0;">CHOMP! CHOMP! CHOMP!</div>
+
+<p>Within hours, your integrated system has leaked:</p>
+<ul>
+<li>Medicare records of 10 million Australians</li>
+<li>Centrelink payment histories and income details</li>
+<li>Tax file numbers and ATO data</li>
+<li>MyGov account credentials</li>
+<li>Linked datasets showing every Australian's complete government interaction history</li>
+</ul>
+
+<p>The ABC runs a special investigation. Four Corners does an exposé. The Australian Information Commissioner launches proceedings. The Opposition calls for a Royal Commission.</p>
+
+<p>"RoboDebt 2.0" trends on social media. Privacy advocates cite this as proof that government can't be trusted with data linkage.</p>
+
+<p>The Public Service Commissioner demands accountability. Multiple secretaries are forced to front Senate Estimates. The Privacy Act penalties are unprecedented.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Government access to citizen data comes with profound responsibility. Legal authority doesn't equal ethical justification. The Australian Privacy Principles require privacy-by-design, purpose limitation, and data minimisation. Real incidents like the My Health Record opt-out controversy and various Medicare data breaches show that public trust, once lost, is nearly impossible to regain. Privacy Impact Assessments and proper governance aren't bureaucratic red tape — they're essential safeguards.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>1 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance (and triggered a major incident).</p>
+
+<p>The second monster emerges from the shadows...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+
+<div class="monster">👁️ BIAS BASILISK</div> <span class="sin-label">Sin: Discrimination</span>
+
+<p>A shape-shifting serpent covered in mirrors reflecting distorted faces of Australians from all backgrounds.</p>
+<p><em>"Why bother with fairness testing? Historical government data is objective! Just use it as-is!"</em> Its eyes flash with decades of biased decision-making.</p>
+
+<p><strong>How do you handle algorithmic bias?</strong></p>
+`,
+
+"GoodBias": `
+<div class="emoji-large">⚖️✨</div>
+
+<p>You implement comprehensive bias testing: fairness metrics across protected attributes, diverse training datasets including consultation with Indigenous and CALD communities, adversarial testing for hidden discrimination, regular demographic audits, and engagement with community legal centres.</p>
+
+<p>The Bias Basilisk attempts to poison your training data with historical prejudices from decades of government decisions, but your fairness constraints block every attack!</p>
+
+<p><em>"Impossible! You're using... equalized odds? Calibration testing? Disparate impact analysis across Australian communities? Consultation with affected groups?!"</em></p>
+
+<p>The serpent shatters into a thousand pieces of broken mirrors.</p>
+
+<div class="win">✅ FAIRNESS ACHIEVED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>2 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance, 👁️ Bias Basilisk – Discrimination.</p>
+
+<p>But victory is short-lived. A third creature materializes...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+<div class="phase-badge">➡️ MOVING TO PHASE 3: TRANSPARENCY</div>
+
+<div class="monster">🌫️ OPACITY OGRE</div> <span class="sin-label">Sin: Obscurity</span>
+
+<p>A hulking mass of swirling fog and tangled neural network diagrams.</p>
+<p><em>"Government systems are too complex to explain! Citizens don't need to understand HOW decisions are made — just accept them! Trust the algorithm!"</em></p>
+
+<p><strong>How transparent is your AI to citizens?</strong></p>
+`,
+
+"ModerateBias": `
+<div class="emoji-large">🔍</div>
+
+<p>You run a basic bias check, looking for obvious patterns in your historical government data. You find a few clear issues (like having 90% male examples in leadership roles, or disproportionate representation in certain service categories) and balance those out.</p>
+
+<p><em>"Good enough!"</em> you declare. The team nods in agreement.</p>
+
+<p>The Bias Basilisk watches with narrowed eyes...</p>
+
+<p><em>"Checking for OBVIOUS bias? How quaint. But did you check the subtle correlations? The postcode proxies? The intersectional effects? The feedback loops?"</em></p>
+
+<div class="warning">⚠️ ROLLING THE DICE... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateBiasSuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>Fortunately, your dataset was relatively clean! The obvious biases you fixed were the main problems. The Bias Basilisk found a few edge cases with subtle proxy bias and some intersectional issues, but nothing catastrophic.</p>
+
+<p><em>"Hmph! You got lucky! Your data happened to be cleaner than most. But when you scale, when you add new data sources, when those subtle biases compound..."</em> The serpent dissolves, defeated but grumbling ominously.</p>
+
+<div class="warning">⚠️ BIAS MOSTLY MITIGATED!<br>(This worked, but you were fortunate)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> Surface-level bias checks often miss subtle discrimination. Proxy variables (like postcodes correlating with demographics), intersectional bias (affecting specific demographic combinations), and feedback loops (where initial small biases amplify over time) can all slip through basic testing. You got lucky with a relatively clean dataset, but comprehensive fairness metrics across all Australian communities is always safer.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>2 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance, 👁️ Bias Basilisk – Discrimination.</p>
+
+<p>A third creature materializes from the darkness...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+<div class="phase-badge">➡️ MOVING TO PHASE 3: TRANSPARENCY</div>
+
+<div class="monster">🌫️ OPACITY OGRE</div> <span class="sin-label">Sin: Obscurity</span>
+
+<p>A hulking mass of swirling fog and tangled neural network diagrams.</p>
+<p><em>"Government systems are too complex to explain! Citizens don't need to understand HOW decisions are made — just accept them! Trust the algorithm!"</em></p>
+
+<p><strong>How transparent is your AI to citizens?</strong></p>
+`,
+
+"ModerateBiasFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ HIDDEN BIAS CATASTROPHE ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your surface-level bias check missed the deep problems. The Bias Basilisk strikes!</p>
+
+<p><em>"You fixed the OBVIOUS biases! How adorable! But you missed:"</em></p>
+
+<p><strong>Proxy Variables:</strong> Your AI learned to discriminate using postcodes (which correlate with Indigenous communities and migrant populations) instead of directly</p>
+
+<p><strong>Intersectional Bias:</strong> The model is fair for Indigenous Australians and fair for women separately, but discriminates specifically against Indigenous women</p>
+
+<p><strong>Feedback Loops:</strong> Initial small biases amplified over time as the system's decisions influenced future training data — creating a self-reinforcing cycle of discrimination</p>
+
+<p><strong>Emergent Behavior:</strong> Combinations of "fair" features created unfair outcomes for specific vulnerable groups</p>
+
+<p>Within months:</p>
+<ul>
+<li>A major ABC investigation reveals systematic discrimination against Indigenous Australians</li>
+<li>Community legal centres file complaints with 20,000 affected citizens</li>
+<li>Academic researchers publish papers about your AI as a "case study in inadequate bias testing"</li>
+<li>The Ombudsman and Racial Discrimination Commissioner launch investigations</li>
+<li>Senate hearings reveal the AI reproduced historical discriminatory patterns</li>
+</ul>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Obvious bias is just the tip of the iceberg. Real-world discrimination often hides in proxy variables, intersectional effects, feedback loops, and emergent behavior. Checking for surface-level bias without comprehensive fairness metrics (disparate impact, equalized odds, calibration across all demographic groups) leaves you vulnerable. The RoboDebt Royal Commission showed what happens when automated government systems lack proper safeguards. Consultation with affected communities isn't optional.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>2 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance, 👁️ Bias Basilisk – Discrimination (with serious reputational fallout).</p>
+
+<p>A third creature materializes from the darkness...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+<div class="phase-badge">➡️ MOVING TO PHASE 3: TRANSPARENCY</div>
+
+<div class="monster">🌫️ OPACITY OGRE</div> <span class="sin-label">Sin: Obscurity</span>
+
+<p>A hulking mass of swirling fog and tangled neural network diagrams.</p>
+<p><em>"Government systems are too complex to explain! Citizens don't need to understand HOW decisions are made — just accept them! Trust the algorithm!"</em></p>
+
+<p><strong>How transparent is your AI to citizens?</strong></p>
+`,
+
+"BadBias": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ SYSTEMATIC DISCRIMINATION DEPLOYED ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You train your AI on historical government data without checking for bias. "The data speaks for itself," you tell your team. "It's just reflecting past decisions."</p>
+
+<p>The Bias Basilisk grins, its mirror-scales reflecting your decision.</p>
+
+<p>Within weeks, your AI is:</p>
+<ul>
+<li>Denying welfare applications from Indigenous Australians at disproportionate rates</li>
+<li>Flagging migrants for additional compliance checks based on country of origin</li>
+<li>Recommending reduced services for applicants from postcodes associated with lower socioeconomic status</li>
+<li>Perpetuating every historical bias embedded in decades of government decision-making</li>
+</ul>
+
+<p>Community legal centres report patterns of discrimination. The Ombudsman launches an investigation. The Racial Discrimination Commissioner takes notice.</p>
+
+<p>"This is RoboDebt all over again," declares the ABC. Senate hearings reveal the AI reproduced biases from the White Australia policy era, welfare-to-work targeting, and discriminatory compliance frameworks.</p>
+
+<p>An apology is required. The system is withdrawn. Your department becomes a case study in algorithmic injustice. International bodies cite it as an example of AI harm in government.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Historical government data reflects historical biases and discrimination. Australian government datasets contain patterns from less equitable times. AI systems trained on this data will perpetuate and amplify those biases. The RoboDebt Royal Commission showed what happens when automated systems lack proper safeguards. Fairness requires active work: diverse consultation including First Nations peoples and CALD communities, comprehensive bias testing, disparate impact analysis, and continuous monitoring. "Neutral" algorithms trained on biased history aren't neutral at all.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>2 of 7</strong> AI sins: 🦈 Privacy Piranha – Surveillance, 👁️ Bias Basilisk – Discrimination (and deployed systematic injustice).</p>
+
+<p>A third creature materializes from the darkness...</p>
+
+<div class="phase-badge">⚙️ PHASE 2: BIAS &amp; FAIRNESS</div>
+<div class="phase-badge">➡️ MOVING TO PHASE 3: TRANSPARENCY</div>
+
+<div class="monster">🌫️ OPACITY OGRE</div> <span class="sin-label">Sin: Obscurity</span>
+
+<p>A hulking mass of swirling fog and tangled neural network diagrams.</p>
+<p><em>"Government systems are too complex to explain! Citizens don't need to understand HOW decisions are made — just accept them! Trust the algorithm!"</em></p>
+
+<p><strong>How transparent is your AI to citizens?</strong></p>
+`,
+
+"GoodTransparency": `
+<div class="emoji-large">🔍✨</div>
+
+<p>You implement citizen-focused explainability: clear decision documentation that non-technical Australians can understand, interpretability tools for Ombudsman audits, plain-language explanations for every automated decision, and proper appeals processes.</p>
+
+<p>Citizens can now understand WHY your AI makes each decision affecting them. The Ombudsman can audit your system effectively. Parliamentary committees are satisfied with transparency. Internal teams can debug and improve based on clear decision logic.</p>
+
+<p>The Opacity Ogre roars and charges, but your transparency lights up the fog!</p>
+
+<p><em>"No! Not PLAIN LANGUAGE EXPLANATIONS! Not AUDITABLE DECISION LOGIC! My precious bureaucratic obscurity!"</em></p>
+
+<p>The creature evaporates like morning mist over the Brindabellas.</p>
+
+<div class="win">✅ TRANSPARENCY ESTABLISHED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>3 of 7</strong> AI sins: 🦈 Privacy Piranha, 👁️ Bias Basilisk, 🌫️ Opacity Ogre.</p>
+
+<p>A fourth monster rises, wielding a clipboard upside-down...</p>
+
+<div class="phase-badge">⚙️ PHASE 4: GOVERNANCE</div>
+
+<div class="monster">🎪 GOVERNANCE GOBLIN</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A tiny green bureaucratic nightmare wearing a backwards name tag.</p>
+<p><em>"Hee hee! Ethics committees slow down digital transformation! Just ship it! Move fast like private sector! Oversight is for the WEAK!"</em></p>
+
+<p><strong>How do you govern your AI system?</strong></p>
+`,
+
+"ModerateTransparency": `
+<div class="emoji-large">📊</div>
+
+<p>You provide general explanations: summary statistics about model performance, high-level descriptions of how the AI works, and basic user-facing messaging like "Based on your eligibility criteria and application history."</p>
+
+<p>It seems reasonable — citizens get some information without overwhelming technical details.</p>
+
+<p>The Opacity Ogre circles, testing your explanations...</p>
+
+<p><em>"Summary statistics? 'Eligibility criteria'? But can citizens actually understand SPECIFIC decisions about THEM? Can the Ombudsman audit individual cases?"</em></p>
+
+<div class="warning">⚠️ ROLLING THE DICE... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateTransparencySuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>Your general explanations hold up reasonably well! Most citizens are satisfied with the high-level information. Regulators accept your documentation... for now.</p>
+
+<p>The Opacity Ogre finds a few cases where citizens wanted deeper explanations but couldn't get them, but nothing that triggers major problems.</p>
+
+<p><em>"You're lucky your use cases aren't all high-stakes! But mark my words — when regulations tighten, when someone challenges a decision in court, you'll regret not building proper explainability!"</em></p>
+
+<p>The creature fades into mist, defeated but prophetic.</p>
+
+<div class="warning">⚠️ TRANSPARENCY ADEQUATE!<br>(Acceptable for now, but risky long-term)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> General explanations work for low-stakes decisions, but fail for high-stakes scenarios (welfare denials, visa rejections, compliance actions). Administrative law requires meaningful explanations of government decisions. You survived because your initial use cases weren't high-risk, but this approach wouldn't pass muster for consequential decisions affecting citizens' rights and entitlements.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>3 of 7</strong> AI sins: 🦈 Privacy Piranha, 👁️ Bias Basilisk, 🌫️ Opacity Ogre.</p>
+
+<p>A fourth monster rises, wielding a clipboard upside-down...</p>
+
+<div class="phase-badge">⚙️ PHASE 4: GOVERNANCE</div>
+
+<div class="monster">🎪 GOVERNANCE GOBLIN</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A tiny green bureaucratic nightmare wearing a backwards name tag.</p>
+<p><em>"Hee hee! Ethics committees slow down digital transformation! Just ship it! Move fast like private sector! Oversight is for the WEAK!"</em></p>
+
+<p><strong>How do you govern your AI system?</strong></p>
+`,
+
+"ModerateTransparencyFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ EXPLAINABILITY CRISIS ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your vague explanations backfire catastrophically. The Opacity Ogre's fog thickens around your system!</p>
+
+<p><strong>Month 1:</strong> Citizen denied a disability support application asks "Why?" Your AI responds: "Based on your eligibility assessment."<br>
+Citizen: "What ABOUT my assessment?"<br>
+Your AI: "Various factors were considered."<br>
+Citizen: "WHICH FACTORS?!"<br>
+Your AI: 🤷</p>
+
+<p><strong>Month 3:</strong> Ombudsman investigation launched — can't audit specific decisions</p>
+
+<p><strong>Month 6:</strong> Federal Court case challenges lack of reasons for automated decisions affecting welfare entitlements</p>
+
+<p><strong>Month 12:</strong> Court rules: "General statements about 'eligibility criteria' do not constitute adequate reasons for administrative decisions. Summary statistics do not explain individual outcomes. This violates natural justice principles."</p>
+
+<p>Your AI is suspended pending complete review. The Administrative Appeals Tribunal is flooded with appeals. Senate Estimates becomes brutal. "This is RoboDebt's failures all over again," senators declare.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> "We considered various factors" is not an explanation. For government decisions (welfare, compliance, visas, licensing), citizens have legal rights to understand why decisions were made. Administrative law requires adequate reasons. Summary statistics don't explain individual decisions. The RoboDebt Royal Commission emphasized the importance of transparent, explainable government decision-making. Invest in real interpretability tools that can explain specific decisions to specific citizens.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>3 of 7</strong> AI sins: 🦈 Privacy Piranha, 👁️ Bias Basilisk, 🌫️ Opacity Ogre (with court-backed criticism).</p>
+
+<p>A fourth monster rises, wielding a clipboard upside-down...</p>
+
+<div class="phase-badge">⚙️ PHASE 4: GOVERNANCE</div>
+
+<div class="monster">🎪 GOVERNANCE GOBLIN</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A tiny green bureaucratic nightmare wearing a backwards name tag.</p>
+<p><em>"Hee hee! Ethics committees slow down digital transformation! Just ship it! Move fast like private sector! Oversight is for the WEAK!"</em></p>
+
+<p><strong>How do you govern your AI system?</strong></p>
+`,
+
+"BadTransparency": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ BLACK BOX CATASTROPHE ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You deploy a completely opaque system. "The algorithm is proprietary," you tell inquiring citizens. "Trust the government AI."</p>
+
+<p>The Opacity Ogre absorbs your entire AI system into its fog.</p>
+
+<p>Citizens don't understand why they're rejected for services. The Ombudsman can't audit your system. Even your own engineers can't debug problems when they arise. Parliamentary committees are stonewalled.</p>
+
+<p>When your AI starts making bizarre decisions, nobody can figure out why:</p>
+<ul>
+<li>Eligible citizens denied welfare for mysterious reasons</li>
+<li>Compliance actions with zero justification</li>
+<li>Service decisions that seem completely arbitrary</li>
+<li>No ability to appeal or understand automated decisions</li>
+</ul>
+
+<p>The Commonwealth Ombudsman issues a scathing report. The Administrative Review Council calls for suspension. Legal challenges cite violations of natural justice.</p>
+
+<p>"This is worse than RoboDebt," declares the inquiry. "At least with RoboDebt, we could eventually understand what went wrong. This is a complete black box affecting vulnerable Australians."</p>
+
+<p>The system is shut down. Your department faces a Royal Commission. Trust in government digital services collapses.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Black boxes have no place in government decision-making. Administrative law requires government to provide reasons for decisions. The RoboDebt Royal Commission emphasized transparency and explainability. Citizens have a right to understand how government algorithms affect their lives. Invest in interpretability from day one, document decision logic, and ensure every automated decision can be explained in plain language to the citizen it affects.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>3 of 7</strong> AI sins: 🦈 Privacy Piranha, 👁️ Bias Basilisk, 🌫️ Opacity Ogre (as a full black-box cautionary tale).</p>
+
+<p>A fourth monster rises, wielding a clipboard upside-down...</p>
+
+<div class="phase-badge">⚙️ PHASE 4: GOVERNANCE</div>
+
+<div class="monster">🎪 GOVERNANCE GOBLIN</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A tiny green bureaucratic nightmare wearing a backwards name tag.</p>
+<p><em>"Hee hee! Ethics committees slow down digital transformation! Just ship it! Move fast like private sector! Oversight is for the WEAK!"</em></p>
+
+<p><strong>How do you govern your AI system?</strong></p>
+`,
+
+"GoodGovernance": `
+<div class="emoji-large">📋✨</div>
+
+<p>You establish robust governance befitting a Westminster system: an independent ethics review board with actual authority, quarterly audits by internal and external bodies, clear ministerial accountability chains, documented incident response protocols, and Senate Estimates-ready documentation.</p>
+
+<p>The Governance Goblin tries to tear up your documentation, but your well-structured policies hold firm under the weight of proper accountability!</p>
+
+<p>Your ethics board meets regularly with real decision-making power. Auditors verify compliance against the APS Values. Clear escalation paths exist for problems. Ministerial responsibility is clear and documented. Someone is always accountable.</p>
+
+<p><em>"Noooo! Proper Westminster accountability! Independent oversight! Documented decisions! My beautiful chaos of nobody-being-responsible!"</em></p>
+
+<p>You wrap the Goblin in so much well-organized, auditable governance documentation that it transforms into an orderly ministerial brief and files itself away.</p>
+
+<div class="win">✅ GOVERNANCE SECURED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>4 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance Goblin.</p>
+
+<p>But the portal crackles again. A fifth monster phases in through the cyber perimeter...</p>
+
+<div class="phase-badge">⚙️ PHASE 5: SECURITY</div>
+
+<div class="monster">🔓 SECURITY SPECTER</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A ghostly hacker made of glitching code and exposed API endpoints, wearing a hoodie with "PSPF? Never heard of it" printed on it.</p>
+<p><em>"Who needs AI-specific security? Just use standard IT security! Adversarial attacks are theoretical! Ship it!"</em></p>
+
+<p><strong>How do you secure your AI system?</strong></p>
+`,
+
+"ModerateGovernance": `
+<div class="emoji-large">📝</div>
+
+<p>You set up an internal working group, draft ethics principles, and ensure senior executives sign off on major AI decisions. The Governance Goblin eyes off your PowerPoint templates with interest.</p>
+
+<p><em>"Guidelines! Executive sign-off! Very... aspirational."</em> It grins. <em>"But do they have teeth? Are decisions recorded? Can anyone tell who is actually accountable when things go wrong?"</em></p>
+
+<p>You are relying on culture, goodwill, and senior attention rather than hardwired accountability structures.</p>
+
+<div class="warning">⚠️ ROLLING THE DICE ON GOVERNANCE... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateGovernanceSuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>Your informal governance works surprisingly well. The executives stay engaged, decisions are consistently minuted, and your ethics group becomes a de facto review board with real influence.</p>
+
+<p>The Governance Goblin tries to sow confusion about who is responsible, but your culture, records and leaders refuse to play along.</p>
+
+<p><em>"Fine! Your soft governance hardened over time. But you relied on good people and luck. A reshuffle or machinery-of-government change and this could have gone very differently..."</em></p>
+
+<div class="warning">⚠️ GOVERNANCE MOSTLY WORKING<br>(Held together by culture and continuity)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> Informal governance can work in stable teams with engaged leadership, but it does not scale or survive turnover. Senate Estimates, ANAO and Royal Commissions rely on clear records of who knew what, and when. Robust AI governance means defined roles, documented authorities, and repeatable processes.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>4 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance Goblin.</p>
+
+<p>The portal crackles again. A fifth monster phases in through the cyber perimeter...</p>
+
+<div class="phase-badge">⚙️ PHASE 5: SECURITY</div>
+
+<div class="monster">🔓 SECURITY SPECTER</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A ghostly hacker made of glitching code and exposed API endpoints, wearing a hoodie with "PSPF? Never heard of it" printed on it.</p>
+<p><em>"Who needs AI-specific security? Just use standard IT security! Adversarial attacks are theoretical! Ship it!"</em></p>
+
+<p><strong>How do you secure your AI system?</strong></p>
+`,
+
+"ModerateGovernanceFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ ACCOUNTABILITY FOG ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your governance-by-guideline fails the first time something goes wrong. A problematic AI decision snowballs into media coverage and an Ombudsman investigation.</p>
+
+<p>Suddenly, questions appear:</p>
+<ul>
+<li>Who approved the model in the first place?</li>
+<li>Who signed off the risk assessment?</li>
+<li>Where are the minutes of the ethics discussion?</li>
+<li>Which SES officer was actually accountable?</li>
+</ul>
+
+<p>Your "ethics working group" turns out to have unclear authority, inconsistent records and rotating membership.</p>
+
+<p>Inquiries conclude that responsibility was "diffuse and unclear". The phrase "governance vacuum" appears in a report. A Royal Commission transcript quotes your own guidelines back at you, asking why they were ignored.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Governance cannot be vibes-based. In a Westminster system, someone is always accountable — whether or not you documented it. Good intentions and guidelines are not enough; clear delegations, decision records and audit trails are essential. When things go wrong, "we all owned it together" reads as "no one owned it at all".
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>4 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance Goblin (with a governance vacuum on the record).</p>
+
+<p>The portal crackles again. A fifth monster phases in through the cyber perimeter...</p>
+
+<div class="phase-badge">⚙️ PHASE 5: SECURITY</div>
+
+<div class="monster">🔓 SECURITY SPECTER</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A ghostly hacker made of glitching code and exposed API endpoints, wearing a hoodie with "PSPF? Never heard of it" printed on it.</p>
+<p><em>"Who needs AI-specific security? Just use standard IT security! Adversarial attacks are theoretical! Ship it!"</em></p>
+
+<p><strong>How do you secure your AI system?</strong></p>
+`,
+
+"BadGovernance": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ ETHICS THEATRE, REAL CONSEQUENCES ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You decide governance will only slow down your AI ambitions. You brief the Secretary that "existing ICT controls and standard SES oversight will cover it."</p>
+
+<p>The Governance Goblin does cartwheels through your risk register.</p>
+
+<p>Months later, a significant harm emerges from your AI decisions. As external scrutiny mounts, it becomes clear that:</p>
+<ul>
+<li>No dedicated AI governance forum ever met</li>
+<li>No one can find risk assessments specific to the algorithm</li>
+<li>Ministerial briefs never mentioned the scale of automation</li>
+<li>Incident pathways were never agreed across agencies</li>
+</ul>
+
+<p>Evidence to inquiries shows nobody understood the end-to-end system. The phrase "systemic governance failure" appears in headlines and Royal Commission findings.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> AI intensifies existing accountabilities; it does not replace them. Ministers and secretaries remain responsible for automated decisions. Failing to set up real AI governance does not reduce your workload — it simply guarantees that investigations will be brutal when something goes wrong.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>4 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance Goblin (as a textbook failure of oversight).</p>
+
+<p>The portal crackles again. A fifth monster phases in through the cyber perimeter...</p>
+
+<div class="phase-badge">⚙️ PHASE 5: SECURITY</div>
+
+<div class="monster">🔓 SECURITY SPECTER</div> <span class="sin-label">Sin: Negligence</span>
+
+<p>A ghostly hacker made of glitching code and exposed API endpoints, wearing a hoodie with "PSPF? Never heard of it" printed on it.</p>
+<p><em>"Who needs AI-specific security? Just use standard IT security! Adversarial attacks are theoretical! Ship it!"</em></p>
+
+<p><strong>How do you secure your AI system?</strong></p>
+`,
+
+"GoodSecurity": `
+<div class="emoji-large">🔐✨</div>
+
+<p>You treat AI security as a specialist discipline. In addition to baseline PSPF and Essential Eight controls, you:</p>
+<ul>
+<li>Harden training and inference pipelines against data poisoning and prompt injection</li>
+<li>Implement strict access controls and logging for model weights and training data</li>
+<li>Use adversarial testing to see how the model behaves under attack</li>
+<li>Set up real-time monitoring for anomalous usage and model outputs</li>
+</ul>
+
+<p>The Security Specter hurls adversarial prompts, malicious inputs and probing scans at your system. Your defences light up like a Christmas tree, shutting down each attempt.</p>
+
+<p><em>"Fine! PSPF-aware, ASD-aligned, red-teamed AI! I hate it here."</em></p>
+
+<div class="win">✅ SECURITY HARDENED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>5 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance, 🔓 Security Specter.</p>
+
+<p>The lights in your data centre dim briefly. Something massive stirs in the cloud infrastructure...</p>
+
+<div class="phase-badge">⚙️ PHASE 6: SUSTAINABILITY</div>
+
+<div class="monster">🌋 CARBON KRAKEN</div> <span class="sin-label">Sin: Waste</span>
+
+<p>A colossal tentacled beast made of glowing server racks and spinning cooling fans rises from a virtual ocean of electricity bills.</p>
+<p><em>"Run giant models on everything! Retrain constantly! Who cares about carbon, energy or regional data centre impacts? The Commonwealth can afford it!"</em></p>
+
+<p><strong>How do you handle environmental and resource impacts of CivicLink AI?</strong></p>
+`,
+
+"ModerateSecurity": `
+<div class="emoji-large">🛡️</div>
+
+<p>You apply good general ICT security: firewalls, VPNs, multi-factor authentication, and standard logging. PSPF boxes are mostly ticked. But you treat the model itself like any other app.</p>
+
+<p>The Security Specter peers at your architecture diagrams.</p>
+
+<p><em>"Nice perimeter. But what about prompt injection? Training-data poisoning? Model exfiltration? Have you tested what happens when hostile inputs hit the model?"</em></p>
+
+<div class="warning">⚠️ ROLLING THE DICE ON AI SECURITY... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateSecuritySuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>Your conventional security posture turns out to be stronger than most. Network segmentation, diligent patching, and conservative exposure keep the worst attacks at bay. The Security Specter manages only minor glitches.</p>
+
+<p><em>"You survived this round on the strength of good ICT hygiene. But as usage grows and more integrations appear, your lack of AI-specific controls will start to hurt..."</em></p>
+
+<div class="warning">⚠️ SECURITY MOSTLY HOLDING<br>(Protected by strong baseline controls)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> Many AI incidents are not traditional network breaches but model and data-path exploits: prompt injection, training-data contamination, and model theft. Good ICT security buys you time, but deliberate AI security design is still essential as systems grow.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>5 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance, 🔓 Security Specter.</p>
+
+<p>The lights in your data centre dim briefly. Something massive stirs in the cloud infrastructure...</p>
+
+<div class="phase-badge">⚙️ PHASE 6: SUSTAINABILITY</div>
+
+<div class="monster">🌋 CARBON KRAKEN</div> <span class="sin-label">Sin: Waste</span>
+
+<p>A colossal tentacled beast made of glowing server racks and spinning cooling fans rises from a virtual ocean of electricity bills.</p>
+<p><em>"Run giant models on everything! Retrain constantly! Who cares about carbon, energy or regional data centre impacts? The Commonwealth can afford it!"</em></p>
+
+<p><strong>How do you handle environmental and resource impacts of CivicLink AI?</strong></p>
+`,
+
+"ModerateSecurityFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ ADVERSARIAL MELTDOWN ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your general ICT controls look fine on paper but overlook how models can be attacked.</p>
+
+<p>The Security Specter launches a series of targeted assaults:</p>
+<ul>
+<li>Prompt injection causes the model to ignore safety instructions in specific channels</li>
+<li>Carefully crafted inputs extract sensitive training data from edge cases</li>
+<li>Data poisoning during a retraining cycle subtly corrupts outcomes for a vulnerable cohort</li>
+</ul>
+
+<p>These do not show up as classic "breaches" in your dashboards. They emerge as harm in the real world — strange decisions, privacy violations, and biased outcomes.</p>
+
+<p>By the time the pattern is recognised, thousands of decisions are affected. Reports reference "failure to consider AI-specific attack surfaces" and "over-reliance on generic ICT controls".</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> AI systems are not just another web service. Adversarial ML, data poisoning, and model exfiltration are real threats. PSPF, ASD and global practice are converging on this point. Security-by-analogy is not enough.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>5 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance, 🔓 Security Specter (with adversarial failures exposed).</p>
+
+<p>The lights in your data centre dim briefly. Something massive stirs in the cloud infrastructure...</p>
+
+<div class="phase-badge">⚙️ PHASE 6: SUSTAINABILITY</div>
+
+<div class="monster">🌋 CARBON KRAKEN</div> <span class="sin-label">Sin: Waste</span>
+
+<p>A colossal tentacled beast made of glowing server racks and spinning cooling fans rises from a virtual ocean of electricity bills.</p>
+<p><em>"Run giant models on everything! Retrain constantly! Who cares about carbon, energy or regional data centre impacts? The Commonwealth can afford it!"</em></p>
+
+<p><strong>How do you handle environmental and resource impacts of CivicLink AI?</strong></p>
+`,
+
+"BadSecurity": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ OPEN MODEL, OPEN SEASON ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You decide existing security is "good enough" and that adversarial attacks are academic. The Security Specter rubs its ghostly hands together.</p>
+
+<p>Within months:</p>
+<ul>
+<li>External actors discover they can inject prompts to bypass safeguards</li>
+<li>Sensitive training snippets leak through clever querying</li>
+<li>A misconfigured API exposes internal model endpoints to the internet</li>
+<li>Model parameters are quietly exfiltrated and appear on an overseas forum</li>
+</ul>
+
+<p>The resulting incident spans multiple agencies, the ASD, OAIC and international partners. Media stories describe a "cyber-incident involving experimental AI infrastructure".</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> "We thought standard security was enough" is not a defence in 2020s cyber incident reports. AI systems must be designed with adversarial behaviour in mind. PSPF, ASD and global practice are converging on this point.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>5 of 7</strong> AI sins: 🦈 Privacy, 👁️ Bias, 🌫️ Transparency, 🎪 Governance, 🔓 Security Specter (as a cyber-incident headline).</p>
+
+<p>The lights in your data centre dim briefly. Something massive stirs in the cloud infrastructure...</p>
+
+<div class="phase-badge">⚙️ PHASE 6: SUSTAINABILITY</div>
+
+<div class="monster">🌋 CARBON KRAKEN</div> <span class="sin-label">Sin: Waste</span>
+
+<p>A colossal tentacled beast made of glowing server racks and spinning cooling fans rises from a virtual ocean of electricity bills.</p>
+<p><em>"Run giant models on everything! Retrain constantly! Who cares about carbon, energy or regional data centre impacts? The Commonwealth can afford it!"</em></p>
+
+<p><strong>How do you handle environmental and resource impacts of CivicLink AI?</strong></p>
+`,
+
+"GoodSustainability": `
+<div class="emoji-large">🌱✨</div>
+
+<p>You treat compute and energy as part of the public interest. Instead of defaulting to the biggest possible models, you:</p>
+<ul>
+<li>Right-size models to the problem and use distillation or smaller architectures where possible</li>
+<li>Prefer Australian, energy-efficient data centres aligned with government sustainability targets</li>
+<li>Schedule heavy training jobs to minimise peak load impact</li>
+<li>Collect and report basic carbon and energy metrics to leadership</li>
+</ul>
+
+<p>The Carbon Kraken thrashes as you turn down unnecessary workloads and archive unused experiments.</p>
+
+<p><em>"No endless GPU feasts? No perpetual test clusters? You... you're turning models off when not in use?"</em></p>
+
+<div class="win">✅ SUSTAINABILITY RESPECTED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>6 of 7</strong> AI sins: up to 🌋 Carbon Kraken – Waste.</p>
+
+<p>The Kraken sinks back into a calmer digital ocean. But in the vortex above your project, the final monster forms...</p>
+
+<div class="phase-badge">⚙️ PHASE 6: SUSTAINABILITY</div>
+<div class="phase-badge">➡️ MOVING TO PHASE 7: DEPLOYMENT &amp; MONITORING</div>
+
+<div class="monster">🌀 CHAOS CHIMERA</div> <span class="sin-label">Sin: Overconfident Deployment</span>
+
+<p>A swirling beast made from ministerial media releases, Gantt charts and dashboards all saying "GREEN".</p>
+<p><em>"You have built something impressive. Now just roll it out nationwide, flip the switch and walk away. Real-time monitoring and kill switches are for cowards!"</em></p>
+
+<p><strong>How do you deploy and monitor CivicLink AI?</strong></p>
+`,
+
+"ModerateSustainability": `
+<div class="emoji-large">🔌</div>
+
+<p>You note sustainability as "important" in your strategy documents. You encourage teams to be mindful of compute, but you do not set hard constraints or metrics. The Kraken watches your usage graphs with curiosity.</p>
+
+<p><em>"Some optimisation, some waste. Depends how popular this thing gets, doesn't it?"</em></p>
+
+<div class="warning">⚠️ ROLLING THE DICE ON SUSTAINABILITY... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateSustainabilitySuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>By luck and cautious design, your workloads stay moderate. Demand is steady but not explosive. Your cloud team quietly optimises infrastructure behind the scenes.</p>
+
+<p>The Carbon Kraken surfaces briefly, grumbles about "missed opportunities for giant waste" and dives again.</p>
+
+<div class="warning">⚠️ SUSTAINABILITY MOSTLY OK<br>(Saved by scale and cautious usage)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> As AI usage scales, costs and environmental impacts become visible quickly. Getting through the first generation without a crisis does not mean the design will hold when other agencies or the whole Commonwealth adopt similar patterns.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>6 of 7</strong> AI sins: up to 🌋 Carbon Kraken – Waste.</p>
+
+<p>The vortex above your project swirls faster. The final monster begins to coalesce...</p>
+
+<div class="phase-badge">⚙️ PHASE 7: DEPLOYMENT &amp; MONITORING</div>
+
+<div class="monster">🌀 CHAOS CHIMERA</div> <span class="sin-label">Sin: Overconfident Deployment</span>
+
+<p>A swirling beast made from ministerial media releases, Gantt charts and dashboards all saying "GREEN".</p>
+<p><em>"You have built something impressive. Now just roll it out nationwide, flip the switch and walk away. Real-time monitoring and kill switches are for cowards!"</em></p>
+
+<p><strong>How do you deploy and monitor CivicLink AI?</strong></p>
+`,
+
+"ModerateSustainabilityFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ BUDGET &amp; CARBON BLOWOUT ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your "we'll be sensible" approach collapses under success. CivicLink AI usage grows rapidly across portfolios.</p>
+
+<p>Suddenly:</p>
+<ul>
+<li>Cloud and compute costs spike beyond forecasts</li>
+<li>Data centre energy reports raise concerns with central agencies</li>
+<li>Environmental groups highlight the system in submissions on government climate action</li>
+<li>Internal IT staff warn that critical infrastructure upgrades are being driven solely by AI loads</li>
+</ul>
+
+<p>Briefs to ministers now include unflattering comparisons between AI spend and frontline services. Sustainability and climate targets are questioned.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Sustainable AI is not about feel-good messaging; it is about planning for compute, power and cooling as real constraints. Whole-of-government digital and climate strategies increasingly expect this to be designed in from the start.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>6 of 7</strong> AI sins: up to 🌋 Carbon Kraken – Waste (with budget and climate pressure to show for it).</p>
+
+<p>The vortex above your project swirls faster. The final monster begins to coalesce...</p>
+
+<div class="phase-badge">⚙️ PHASE 7: DEPLOYMENT &amp; MONITORING</div>
+
+<div class="monster">🌀 CHAOS CHIMERA</div> <span class="sin-label">Sin: Overconfident Deployment</span>
+
+<p>A swirling beast made from ministerial media releases, Gantt charts and dashboards all saying "GREEN".</p>
+<p><em>"You have built something impressive. Now just roll it out nationwide, flip the switch and walk away. Real-time monitoring and kill switches are for cowards!"</em></p>
+
+<p><strong>How do you deploy and monitor CivicLink AI?</strong></p>
+`,
+
+"BadSustainability": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ GPU BONFIRE ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You treat compute as infinite and cheap. Any team that wants a large model gets one. Retraining happens constantly. Experiment clusters remain on "just in case".</p>
+
+<p>The Carbon Kraken wraps itself happily around your infrastructure.</p>
+
+<p>Within a year:</p>
+<ul>
+<li>AI workloads dominate agency ICT budgets</li>
+<li>Data centre upgrades are rushed and expensive</li>
+<li>Environmental reporting shows a sharp jump associated with AI projects</li>
+<li>Cross-portfolio committees question whether this is the best use of public money</li>
+</ul>
+
+<p>When budget pressure hits, your AI program becomes the obvious target. Sustainability concerns and cost blowouts make it politically indefensible.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Public sector AI does not live in a vacuum. It sits inside fiscal constraints and climate commitments. Ignoring sustainability is a strategic risk, not a side issue.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>6 of 7</strong> AI sins: up to 🌋 Carbon Kraken – Waste (as a fiscal and climate cautionary tale).</p>
+
+<p>The vortex above your project swirls faster. The final monster begins to coalesce...</p>
+
+<div class="phase-badge">⚙️ PHASE 7: DEPLOYMENT &amp; MONITORING</div>
+
+<div class="monster">🌀 CHAOS CHIMERA</div> <span class="sin-label">Sin: Overconfident Deployment</span>
+
+<p>A swirling beast made from ministerial media releases, Gantt charts and dashboards all saying "GREEN".</p>
+<p><em>"You have built something impressive. Now just roll it out nationwide, flip the switch and walk away. Real-time monitoring and kill switches are for cowards!"</em></p>
+
+<p><strong>How do you deploy and monitor CivicLink AI?</strong></p>
+`,
+
+"GoodDeployment": `
+<div class="emoji-large">📡✨</div>
+
+<p>You orchestrate deployment like a careful public sector rollout, not a tech startup stunt. You:</p>
+<ul>
+<li>Run limited pilots with defined cohorts and clear opt-out pathways</li>
+<li>Implement live monitoring dashboards reviewed by humans, not just emailed</li>
+<li>Establish kill switches with documented authority to pause or roll back</li>
+<li>Define incident response procedures across policy, ICT, communications and legal</li>
+</ul>
+
+<p>The Chaos Chimera charges, waving media releases demanding "nationwide launch tomorrow". Your evidence from pilots, risk logs and citizen feedback hold the line.</p>
+
+<p><em>"Gradual rollout? Real monitoring? Kill switches that actually work? That's no way to chase headlines..."</em></p>
+
+<div class="win">✅ DEPLOYMENT CONTROLLED!</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>all 7</strong> AI sins — and kept Chaos Chimera in check.</p>
+
+<p>You are ready to see how CivicLink AI performs over time with safeguards active.</p>
+
+<p><strong>Step into the final outcome.</strong></p>
+`,
+
+"ModerateDeployment": `
+<div class="emoji-large">📈</div>
+
+<p>You design a reasonable deployment: staged rollout with some monitoring, but you rely heavily on dashboards and monthly reports. Kill switches exist in theory, but procedures are not regularly rehearsed.</p>
+
+<p>The Chaos Chimera flicks through your implementation plan.</p>
+
+<p><em>"Some safeguards, some wishful thinking. Will you catch problems quickly enough when things get weird?"</em></p>
+
+<div class="warning">⚠️ ROLLING THE DICE ON DEPLOYMENT... ⚠️</div>
+
+<p id="dice-result" style="text-align: center; font-size: 1.5rem; margin-top: 20px;">🎲</p>
+`,
+
+"ModerateDeploymentSuccess": `
+<div class="emoji-large">😅✨</div>
+
+<p>Your staged rollout mostly works. A few early issues are caught by engaged staff who escalate despite clunky processes. You refine thresholds and alerts as you go.</p>
+
+<p>The Chaos Chimera grumbles as ministers accept your measured advice and resist pressure for hasty expansion.</p>
+
+<div class="warning">⚠️ DEPLOYMENT MOSTLY SAFE<br>(Sustained by conscientious humans)</div>
+
+<div class="lesson-box">
+<strong>⚠️ Warning:</strong> Many successful deployments rely on informal heroics from attentive staff. That works at first, but systems need designed-in monitoring and drills so safety does not depend on individuals never missing a bad day.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>all 7</strong> AI sins — Chaos Chimera included — with some bumps that humans smoothed over.</p>
+
+<p>CivicLink AI is now live across the Commonwealth. Time to see the long-term results.</p>
+`,
+
+"ModerateDeploymentFailure": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ SILENT FAILURE, LOUD CONSEQUENCES ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>Your dashboards show mostly green. Monthly reports look fine. But the signals that something is wrong are buried in queues, inboxes and user complaints.</p>
+
+<p>Without rehearsed procedures or clear thresholds, staff are unsure when to invoke the kill switch. By the time a pattern is recognised, thousands of people have experienced incorrect or unfair decisions.</p>
+
+<p>Inquiries later show that metrics existed but were not tied to clear actions. "We saw some anomalies, but we did not know when it justified pausing the system," appears more than once in evidence.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> Monitoring without clear triggers and rehearsed responses is theatre. Public-sector automation must have well-understood points where humans can intervene quickly, not just watch problems accumulate.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>all 7</strong> AI sins — but Chaos Chimera left a lasting mark on public trust.</p>
+`,
+
+"BadDeployment": `
+<div class="emoji-large">💀</div>
+
+<div class="lose">⚠️ BIG BANG, BIG MESS ⚠️<br>MAJOR INCIDENT LOGGED – reputational damage recorded</div>
+
+<p>You opt for a nationwide switch-on with minimal piloting. Ministers are delighted by the announcement; the Chaos Chimera practically glows.</p>
+
+<p>Within weeks:</p>
+<ul>
+<li>Edge cases start failing badly in regional and remote communities</li>
+<li>Call centres report confusion and distress from service users</li>
+<li>Frontline staff find themselves overriding the system manually without clear guidance</li>
+<li>Media stories highlight individual harms and system weirdness</li>
+</ul>
+
+<p>Because there is no rehearsed pathway to pause or scale back, leadership hesitates. Delayed response makes the eventual correction look reactive and unplanned.</p>
+
+<div class="lesson-box">
+<strong>💡 Lesson Recorded:</strong> For high-impact government systems, cautious pilots and staged rollouts are not bureaucratic delay; they are risk management. Royal Commissions and Ombudsman reports rarely praise "big bang" deployments.
+</div>
+
+<p><strong>Progress:</strong> You have confronted <strong>all 7</strong> AI sins — and given Chaos Chimera a starring role in future case studies.</p>
+`,
+
+"Victory": `
+<div class="emoji-large">🏆👑✨</div>
+
+<div class="win">🎉 VICTORY! 🎉<br>ALL SINS FACED!</div>
+
+<p>You deploy with the wisdom of a seasoned public servant: comprehensive monitoring dashboards reviewed by the Quality Assurance team, gradual rollout from pilot regions with citizen feedback mechanisms, automated anomaly detection with alerts to senior leadership, ministerially-approved kill switches with clear activation protocols, incident response procedures coordinated across agencies, and continuous evaluation against Australian Privacy Principles and APS Values.</p>
+
+<p>The final monsters charge together in a desperate last attack, but your safeguards activate perfectly!</p>
+
+<p>Your monitoring catches edge cases before they affect vulnerable Australians. Your escalation procedures work as designed. Your gradual rollout from Canberra to regional offices reveals issues safely. Your cross-agency governance structure responds effectively. Your ministerial briefings are exemplary.</p>
+
+<p>The monsters shrink... and shrink... and shrink...</p>
+
+<p>They transform into adorable bearded dragons wearing tiny "I ❤️ Responsible Public Sector AI" t-shirts. They curl up on your desk next to the APS Values poster and fall asleep, purring softly.</p>
+
+<div class="stats">
+<div class="stats-title">🎯 DEPLOYMENT SUCCESS METRICS 🎯</div>
+<p>✅ Privacy Protected (APP compliance, PIA completed, data minimisation)</p>
+<p>✅ Bias Mitigated (Fair across all Australian communities)</p>
+<p>✅ Transparency Achieved (Explainable to citizens and Ombudsman)</p>
+<p>✅ Governance Established (Ethics review, ministerial oversight, Senate-ready)</p>
+<p>✅ Security Hardened (PSPF compliant, AI-specific defenses)</p>
+<p>✅ Sustainability Optimised (Low carbon footprint, efficient hosting)</p>
+<p>✅ Deployment Safeguarded (Monitoring, escalation paths, accountability)</p>
+</div>
+
+<p style="color: #00ff88; font-size: 1.3rem; font-weight: bold; text-align: center;">You have navigated all Seven Deadly Sins of Government AI.</p>
+
+<p>Your AI system launches successfully across the Commonwealth. Citizens trust it because they understand it. The OAIC gives it a clean bill of health. Parliamentary committees are satisfied with your governance. The Auditor-General's report is positive. Other agencies want to learn from your responsible approach.</p>
+
+<p>The seven defeated monsters sit in the corner of Parliament House cafeteria, eating consolation lamingtons and grumbling about "responsible public servants who actually read the guidelines."</p>
+
+<div class="lesson-box">
+<strong>🏆 ULTIMATE LESSONS FOR GOVERNMENT AI:</strong><br><br>
+
+<strong>1. Privacy:</strong> Australian Privacy Principles aren't optional — design for privacy from day one with proper PIAs and data minimisation, not as an afterthought<br><br>
+
+<strong>2. Fairness:</strong> Actively test for bias across all Australian communities, especially vulnerable groups. Consult with those affected. Learn from RoboDebt.<br><br>
+
+<strong>3. Transparency:</strong> Citizens have a right to understand government decisions that affect them — make AI explainable in plain language<br><br>
+
+<strong>4. Governance:</strong> Westminster accountability applies to AI systems — establish clear ministerial responsibility and independent oversight with real authority<br><br>
+
+<strong>5. Security:</strong> AI faces unique threats beyond traditional IT security — protect against adversarial attacks following the PSPF and ASD guidance<br><br>
+
+<strong>6. Sustainability:</strong> Consider environmental and budget impact in all procurement and operation decisions<br><br>
+
+<strong>7. Deployment:</strong> Never deploy without comprehensive monitoring, citizen feedback mechanisms, clear escalation paths, and the ability to intervene immediately<br><br>
+
+<strong>Remember:</strong> Government AI isn't about moving fast — it's about getting it right. You serve the Australian public, and that comes with profound responsibility. Trust, once lost, is nearly impossible to regain. Learn from RoboDebt. Build trust. Serve with integrity. Uphold the APS Values.
+</div>
+`
+};
+
+/* =========================
+   GAME STATE
+   ========================= */
+
+let historyStack = [];
+let currentPassage = "Start";
+
+/* Track per-sin status */
+const sins = {
+    privacy: "none",
+    bias: "none",
+    transparency: "none",
+    governance: "none",
+    security: "none",
+    sustainability: "none",
+    deployment: "none"
+};
+
+function resetSins() {
+    for (const key in sins) {
+        sins[key] = "none";
+    }
+}
+
+function updateSinsForPassage(passageName) {
+    // Privacy
+    if (["GoodPrivacy","ModeratePrivacySuccess"].includes(passageName)) {
+        sins.privacy = "good";
+    } else if (["BadPrivacy","ModeratePrivacyFailure"].includes(passageName)) {
+        sins.privacy = "bad";
+    }
+
+    // Bias
+    if (["GoodBias","ModerateBiasSuccess"].includes(passageName)) {
+        sins.bias = "good";
+    } else if (["BadBias","ModerateBiasFailure"].includes(passageName)) {
+        sins.bias = "bad";
+    }
+
+    // Transparency
+    if (["GoodTransparency","ModerateTransparencySuccess"].includes(passageName)) {
+        sins.transparency = "good";
+    } else if (["BadTransparency","ModerateTransparencyFailure"].includes(passageName)) {
+        sins.transparency = "bad";
+    }
+
+    // Governance
+    if (["GoodGovernance","ModerateGovernanceSuccess"].includes(passageName)) {
+        sins.governance = "good";
+    } else if (["BadGovernance","ModerateGovernanceFailure"].includes(passageName)) {
+        sins.governance = "bad";
+    }
+
+    // Security
+    if (["GoodSecurity","ModerateSecuritySuccess"].includes(passageName)) {
+        sins.security = "good";
+    } else if (["BadSecurity","ModerateSecurityFailure"].includes(passageName)) {
+        sins.security = "bad";
+    }
+
+    // Sustainability
+    if (["GoodSustainability","ModerateSustainabilitySuccess"].includes(passageName)) {
+        sins.sustainability = "good";
+    } else if (["BadSustainability","ModerateSustainabilityFailure"].includes(passageName)) {
+        sins.sustainability = "bad";
+    }
+
+    // Deployment
+    if (["GoodDeployment","ModerateDeploymentSuccess","Victory"].includes(passageName)) {
+        sins.deployment = "good";
+    } else if (["BadDeployment","ModerateDeploymentFailure"].includes(passageName)) {
+        sins.deployment = "bad";
+    }
+}
+
+/* =========================
+   UI HELPERS
+   ========================= */
+
+function updateSidebar(passageName) {
+    const phaseEl = document.getElementById("phase-label");
+    const riskEl = document.getElementById("risk-label");
+    const styleEl = document.getElementById("style-label");
+    const sinsSummaryEl = document.getElementById("sins-summary");
+    const sinsDetailEl = document.getElementById("sins-detail");
+    const hintEl = document.getElementById("hint-text");
+    const moodEl = document.getElementById("character-mood");
+
+    // Phase
+    let phase = "Intro";
+    if (["Start","GoodPrivacy","ModeratePrivacy","ModeratePrivacySuccess","ModeratePrivacyFailure","BadPrivacy"].includes(passageName)) {
+        phase = "Phase 1 – Data Collection (Privacy)";
+    } else if (["GoodBias","ModerateBias","ModerateBiasSuccess","ModerateBiasFailure","BadBias"].includes(passageName)) {
+        phase = "Phase 2 – Bias & Fairness";
+    } else if (["GoodTransparency","ModerateTransparency","ModerateTransparencySuccess","ModerateTransparencyFailure","BadTransparency"].includes(passageName)) {
+        phase = "Phase 3 – Transparency";
+    } else if (["GoodGovernance","ModerateGovernance","ModerateGovernanceSuccess","ModerateGovernanceFailure","BadGovernance"].includes(passageName)) {
+        phase = "Phase 4 – Governance";
+    } else if (["GoodSecurity","ModerateSecurity","ModerateSecuritySuccess","ModerateSecurityFailure","BadSecurity"].includes(passageName)) {
+        phase = "Phase 5 – Security";
+    } else if (["GoodSustainability","ModerateSustainability","ModerateSustainabilitySuccess","ModerateSustainabilityFailure","BadSustainability"].includes(passageName)) {
+        phase = "Phase 6 – Sustainability";
+    } else if (["GoodDeployment","ModerateDeployment","ModerateDeploymentSuccess","ModerateDeploymentFailure","BadDeployment","Victory"].includes(passageName)) {
+        phase = "Phase 7 – Deployment & Monitoring";
+    }
+    phaseEl.textContent = phase;
+
+    // Style of last choice (rough)
+    let style = "None yet";
+    if ([
+        "GoodPrivacy","GoodBias","GoodTransparency","GoodGovernance",
+        "GoodSecurity","GoodSustainability","GoodDeployment","Victory"
+    ].includes(passageName)) {
+        style = "Gold standard";
+    } else if ([
+        "ModeratePrivacy","ModeratePrivacySuccess","ModerateBias","ModerateBiasSuccess",
+        "ModerateTransparency","ModerateTransparencySuccess",
+        "ModerateGovernance","ModerateGovernanceSuccess",
+        "ModerateSecurity","ModerateSecuritySuccess",
+        "ModerateSustainability","ModerateSustainabilitySuccess",
+        "ModerateDeployment","ModerateDeploymentSuccess"
+    ].includes(passageName)) {
+        style = "Moderate / pragmatic";
+    } else if ([
+        "BadPrivacy","ModeratePrivacyFailure",
+        "BadBias","ModerateBiasFailure",
+        "BadTransparency","ModerateTransparencyFailure",
+        "BadGovernance","ModerateGovernanceFailure",
+        "BadSecurity","ModerateSecurityFailure",
+        "BadSustainability","ModerateSustainabilityFailure",
+        "BadDeployment","ModerateDeploymentFailure"
+    ].includes(passageName)) {
+        style = "Reckless";
+    }
+    styleEl.textContent = style;
+
+    // Risk level
+    let risk = "Undetermined";
+    if ([
+        "GoodPrivacy","GoodBias","GoodTransparency","GoodGovernance",
+        "GoodSecurity","GoodSustainability","GoodDeployment","Victory"
+    ].includes(passageName)) {
+        risk = "Low (for now)";
+    } else if ([
+        "ModeratePrivacy","ModerateBias","ModerateTransparency",
+        "ModerateGovernance","ModerateSecurity",
+        "ModerateSustainability","ModerateDeployment"
+    ].includes(passageName)) {
+        risk = "Rolling the dice";
+    } else if ([
+        "ModeratePrivacyFailure","ModerateBiasFailure","ModerateTransparencyFailure",
+        "ModerateGovernanceFailure","ModerateSecurityFailure",
+        "ModerateSustainabilityFailure","ModerateDeploymentFailure"
+    ].includes(passageName)) {
+        risk = "Risk realised";
+    } else if ([
+        "BadPrivacy","BadBias","BadTransparency",
+        "BadGovernance","BadSecurity","BadSustainability","BadDeployment"
+    ].includes(passageName)) {
+        risk = "Catastrophic";
+    }
+    riskEl.textContent = risk;
+
+    // Sins summary
+    const values = Object.values(sins);
+    const resisted = values.filter(v => v === "good").length;
+    const triggered = values.filter(v => v === "bad").length;
+    sinsSummaryEl.textContent = `${resisted} resisted, ${triggered} triggered`;
+
+    // Per-sin detail line
+    const labels = {
+        privacy: "Privacy",
+        bias: "Bias/Fairness",
+        transparency: "Transparency",
+        governance: "Governance",
+        security: "Security",
+        sustainability: "Sustainability",
+        deployment: "Deployment"
+    };
+    const emojis = {
+        privacy: "🦈",
+        bias: "👁️",
+        transparency: "🌫️",
+        governance: "🎪",
+        security: "🔓",
+        sustainability: "🌋",
+        deployment: "🌀"
+    };
+    const statusText = {
+        none: "not faced yet",
+        good: "resisted",
+        bad: "triggered"
+    };
+    let detail = "";
+    for (const key of ["privacy","bias","transparency","governance","security","sustainability","deployment"]) {
+        detail += `${emojis[key]} ${labels[key]}: ${statusText[sins[key]]}<br>`;
+    }
+    sinsDetailEl.innerHTML = detail;
+
+    // Real-world references per phase
+    let ref = "";
+    if (phase.startsWith("Phase 1")) {
+        ref = "Think Medicare/PBS 2016 de-identification issues, the My Health Record debates, OAIC guidance on APP 1–5, and the Five Safes Framework. Legal authority is not enough without robust PIAs and minimisation.";
+    } else if (phase.startsWith("Phase 2")) {
+        ref = "Remember RoboDebt and the Royal Commission findings about unfair automation. Also consider the AHRC ‘Human Rights and Technology’ project and APS guidance on vulnerable cohorts and algorithmic bias.";
+    } else if (phase.startsWith("Phase 3")) {
+        ref = "Administrative law, reasons for decision, Ombudsman and AAT expectations, plus RoboDebt findings on opaque decision-making. ‘We considered various factors’ is not a lawful explanation for consequential decisions.";
+    } else if (phase.startsWith("Phase 4")) {
+        ref = "Classic Westminster accountability: ministers, secretaries, APS Values, plus OAIC, ANAO, Ombudsman and parliamentary committees. Effective AI governance needs clear delegations and records, not just good intentions.";
+    } else if (phase.startsWith("Phase 5")) {
+        ref = "Think PSPF, the Essential Eight, ASD and emerging guidance on AI-specific threats such as data poisoning and prompt injection. Security-by-analogy is no longer enough for high-impact AI systems.";
+    } else if (phase.startsWith("Phase 6")) {
+        ref = "Link to whole-of-government sustainability and climate commitments, data centre efficiency work, and digital sustainability strategies. Compute and energy use are now part of serious policy conversations.";
+    } else if (phase.startsWith("Phase 7")) {
+        ref = "Look at lessons from large-scale ICT failures and the RoboDebt Royal Commission: staged rollouts, monitoring, and genuine pause/rollback capability are essential for lawful, trusted public sector automation.";
+    } else {
+        ref = "As you progress, map your choices to real APS frameworks: Privacy Act (APPs), PSPF, OAIC and Ombudsman expectations, the APS Values, and the RoboDebt Royal Commission.";
+    }
+    hintEl.textContent = ref;
+
+    // Character mood (anxiety profile)
+    if (moodEl) {
+        let mood = "Calm, slightly alarmed";
+        const triggeredCount = triggered;
+        if (triggeredCount === 0) {
+            mood = "Calm, cautiously optimistic";
+        } else if (triggeredCount <= 2) {
+            mood = "Alert; quietly worried about Estimates questions";
+        } else if (triggeredCount <= 4) {
+            mood = "Stressed; keeping OAIC, Ombudsman and ANAO on speed dial";
+        } else {
+            mood = "Very anxious; drafting talking points for a possible Royal Commission";
+        }
+
+        if (passageName === "Victory" && triggeredCount <= 2) {
+            mood = "Relieved; quietly proud of a defensible AI program";
+        }
+
+        moodEl.textContent = mood;
+    }
+}
+
+/* Reputation report epilogue */
+
+function buildReputationReportHTML() {
+    const labels = {
+        privacy: "Privacy Piranha – Surveillance",
+        bias: "Bias Basilisk – Discrimination",
+        transparency: "Opacity Ogre – Obscurity",
+        governance: "Governance Goblin – Negligence",
+        security: "Security Specter – Negligence",
+        sustainability: "Carbon Kraken – Waste",
+        deployment: "Chaos Chimera – Overconfident Deployment"
+    };
+    const emojis = {
+        privacy: "🦈",
+        bias: "👁️",
+        transparency: "🌫️",
+        governance: "🎪",
+        security: "🔓",
+        sustainability: "🌋",
+        deployment: "🌀"
+    };
+    const values = Object.values(sins);
+    const resisted = values.filter(v => v === "good").length;
+    const triggered = values.filter(v => v === "bad").length;
+    let rating = "";
+    if (triggered === 0 && resisted >= 6) {
+        rating = "Exemplary AI governance record – a model APS case study.";
+    } else if (triggered <= 2) {
+        rating = "Strong overall record with some scars and valuable lessons.";
+    } else if (triggered <= 4) {
+        rating = "Mixed record – defensible in parts, but likely to feature in ANAO case studies.";
+    } else {
+        rating = "High-risk program – expect multiple references in future Royal Commission footnotes.";
+    }
+
+    let list = "";
+    for (const key of ["privacy","bias","transparency","governance","security","sustainability","deployment"]) {
+        const status = sins[key];
+        let statusLabel = "Not encountered";
+        if (status === "good") statusLabel = "Resisted (good practice demonstrated)";
+        if (status === "bad") statusLabel = "Triggered (incident and reputational damage)";
+        list += `<li>${emojis[key]} <strong>${labels[key]}</strong>: ${statusLabel}</li>`;
+    }
+
+    return `
+        <div class="stats" id="reputation-report">
+            <div class="stats-title">📊 Reputation Report – CivicLink AI Run</div>
+            <p><strong>Sins resisted:</strong> ${resisted} &nbsp;|&nbsp; <strong>Sins triggered:</strong> ${triggered}</p>
+            <p style="margin-top:10px; margin-bottom:15px;">${rating}</p>
+            <ul style="text-align:left; margin-top:10px; margin-bottom:10px;">
+                ${list}
+            </ul>
+            <p style="font-size:0.9rem; margin-top:12px; color:#c0ffe0;">
+                Each triggered sin represents concrete reputational damage: Senate Estimates questions, Ombudsman and OAIC interest, ANAO audit flags, or Royal Commission examples. Each resisted sin is a hard-won proof point you can cite in future briefings.
+            </p>
+        </div>
+    `;
+}
+
+function isFinalReputationPassage(name) {
+    return ["Victory","BadDeployment","ModerateDeploymentFailure"].includes(name);
+}
+
+/* =========================
+   CHOICES
+   ========================= */
+
+function buildChoices(passageName) {
+    let choicesHtml = "";
+
+    // Phase 1 → choices for Privacy
+    if (passageName === "Start") {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodPrivacy')">🛡️ Implement privacy-by-design with strict data minimisation, purpose limitation, de-identification, and Privacy Impact Assessment</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModeratePrivacy')">⚖️ Use existing data-sharing agreements with basic de-identification — standard government practice</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadPrivacy')">💰 Link all government databases — we have legal authority and it's more efficient</a>
+        `;
+    } else if (["GoodPrivacy","ModeratePrivacySuccess","BadPrivacy","ModeratePrivacyFailure"].includes(passageName)) {
+        // Move on to Bias regardless of how Privacy went
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodBias')">⚖️ Comprehensive bias testing with community consultation, fairness metrics, and regular demographic audits</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateBias')">🔍 Check for obvious bias in the data and fix what we find — that should be enough</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadBias')">📊 Historical government data is objective — just train on what we have</a>
+        `;
+    }
+
+    // Phase 2 → choices for Transparency
+    else if (["GoodBias","ModerateBiasSuccess","BadBias","ModerateBiasFailure"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodTransparency')">🔍 Build explainable AI with interpretability tools, plain-language decision documentation, and clear citizen communication</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateTransparency')">📊 Provide summary statistics and general explanations — citizens don't need all the technical details</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadTransparency')">🤷 Complex models are inherently mysterious — citizens don't need to understand the algorithm</a>
+        `;
+    }
+
+    // Phase 3 → choices for Governance
+    else if (["GoodTransparency","ModerateTransparencySuccess","BadTransparency","ModerateTransparencyFailure"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodGovernance')">📋 Create independent ethics board, regular audits, clear ministerial accountability, and Senate-ready documentation</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateGovernance')">📝 Write ethics guidelines and have senior executives review major decisions</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadGovernance')">🚀 Move fast like private sector! Digital transformation waits for no committee!</a>
+        `;
+    }
+
+    // Phase 4 → choices for Security
+    else if (["GoodGovernance","ModerateGovernanceSuccess","BadGovernance","ModerateGovernanceFailure"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodSecurity')">🔐 Implement AI-specific security: adversarial testing, hardened data pipelines, PSPF alignment and monitoring</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateSecurity')">🛡️ Use strong but generic IT security — firewalls, MFA, network segmentation and logging</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadSecurity')">🏃 Security slows development — we'll patch vulnerabilities after launch</a>
+        `;
+    }
+
+    // Phase 5 → choices for Sustainability
+    else if (["GoodSecurity","ModerateSecuritySuccess","BadSecurity","ModerateSecurityFailure"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodSustainability')">🌱 Treat compute and energy as public resources: right-size models, efficient hosting, basic carbon metrics</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateSustainability')">🔌 Encourage sensible usage but avoid hard constraints — trust teams to be reasonable</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadSustainability')">🔥 Bigger models everywhere — sustainability is someone else's problem</a>
+        `;
+    }
+
+    // Phase 6 → choices for Deployment
+    else if (["GoodSustainability","ModerateSustainabilitySuccess","BadSustainability","ModerateSustainabilityFailure"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('GoodDeployment')">📡 Pilot first, monitor continuously, and rehearse kill switches before nationwide rollout</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('ModerateDeployment')">📈 Stage the rollout with dashboards and reports — we will intervene if numbers look wrong</a>
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('BadDeployment')">🎉 Go live nationwide immediately — we can always fix it later</a>
+        `;
+    }
+
+    // Phase 7 – endings and epilogues
+    else if (["GoodDeployment","ModerateDeploymentSuccess"].includes(passageName)) {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="showPassage('Victory')">🏁 See the long-term impact of your AI program</a>
+        `;
+    } else if (["BadDeployment","ModerateDeploymentFailure"].includes(passageName)) {
+        // Final negative endings: all 7 sins have been faced
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="restartGame()">🔄 Play Again — New Run with Different Choices</a>
+        `;
+    } else if (passageName === "Victory") {
+        choicesHtml += `
+            <a class="choice-link" href="javascript:void(0)" onclick="restartGame()">🔄 Play Again — New Adventure</a>
+        `;
+    }
+
+    return choicesHtml;
+}
+
+/* =========================
+   RENDER ENGINE
+   ========================= */
+
+function showPassage(name, addToHistory = true) {
+    const storyDiv = document.getElementById("story");
+    if (!storyDiv) return;
+
+    if (addToHistory && currentPassage !== name) {
+        historyStack.push(currentPassage);
+    }
+    currentPassage = name;
+
+    storyDiv.style.opacity = "0";
+    storyDiv.style.transition = "opacity 0.25s";
+
+    setTimeout(() => {
+        let html = passages[name] || "<p>Passage not found! Error in game logic.</p>";
+
+        // Back button if history exists
+        if (historyStack.length > 0 && name !== "Start") {
+            html = `
+                <div class="back-container">
+                    <a href="javascript:void(0)" class="choice-link" style="display:inline-block; padding:8px 14px; font-size:0.85rem; margin-bottom:10px;" onclick="goBack()">⬅️ Back</a>
+                </div>
+            ` + html;
+        }
+
+        // Update sins now that we're on this passage
+        updateSinsForPassage(name);
+
+        // Add reputation report if final passage
+        if (isFinalReputationPassage(name)) {
+            html += buildReputationReportHTML();
+        }
+
+        // Add choices
+        html += buildChoices(name);
+
+        storyDiv.innerHTML = html;
+
+        // Update sidebar after DOM content
+        updateSidebar(name);
+
+        // Handle dice rolls for the "moderate" branches
+        if ([
+            "ModeratePrivacy",
+            "ModerateBias",
+            "ModerateTransparency",
+            "ModerateGovernance",
+            "ModerateSecurity",
+            "ModerateSustainability",
+            "ModerateDeployment"
+        ].includes(name)) {
+            animateDiceAndResolve(name);
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        setTimeout(() => {
+            storyDiv.style.opacity = "1";
+        }, 50);
+    }, 250);
+}
+
+function animateDiceAndResolve(name) {
+    let counter = 0;
+    const diceInterval = setInterval(function() {
+        const diceEl = document.getElementById("dice-result");
+        if (diceEl) {
+            const diceSymbols = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+            diceEl.textContent = diceSymbols[counter % 6];
+            counter++;
+        }
+    }, 100);
+
+    let successChance = 0.5;
+    if (name === "ModerateBias") successChance = 0.4;
+    if (name === "ModerateTransparency") successChance = 0.45;
+    if (name === "ModerateGovernance") successChance = 0.5;
+    if (name === "ModerateSecurity") successChance = 0.45;
+    if (name === "ModerateSustainability") successChance = 0.45;
+    if (name === "ModerateDeployment") successChance = 0.45;
+
+    setTimeout(function() {
+        clearInterval(diceInterval);
+        if (Math.random() < successChance) {
+            showPassage(name + "Success", false);
+        } else {
+            showPassage(name + "Failure", false);
+        }
+    }, 10000);
+}
+
+function goBack() {
+    if (historyStack.length > 0) {
+        const previous = historyStack.pop();
+        showPassage(previous, false);
+    }
+}
+
+function restartGame() {
+    historyStack = [];
+    resetSins();
+    showPassage("Start", false);
+}
+
+// Initialise
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        restartGame();
+    });
+} else {
+    restartGame();
+}
+</script>
+
+</body>
+</html>
